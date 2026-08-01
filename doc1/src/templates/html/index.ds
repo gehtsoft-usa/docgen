@@ -9,7 +9,7 @@
     HTML Help Compiler.
 
     The template is located at
-    `%docgen%/template/cs2ds/main.xsl`
+    `%docgen%/template/html/main.xsl`
 
     This template creates multiple output files, so use `file` parameter
     of the [clink=docProjectFile1.output]output[/clink] element of the project file
@@ -21,7 +21,11 @@
     <dg:output template="%docgen%/template/html/main.xsl" file="dst/null-file" encoding="utf-8">
     ```
 
-    The template has the following parameters:
+    The template has the following parameters. All parameters are optional
+    and are set using `dg:define` elements inside the
+    [clink=docProjectFile1.output]output[/clink] element of the project file.
+
+    #### General
 
     @table
         @width=100%
@@ -45,6 +49,9 @@
 
                 The parameter is used to localize the output
                 documentation. `en`, `fr` and `ru` are supported.
+
+                If the parameter is not set, the default language
+                of the template dictionary (`en`) is used.
             @end
         @end
 
@@ -53,21 +60,14 @@
                 `help-title`
             @end
             @col
-                The title of the help
+                The title of the help.
+
+                The value is used as the title of the container page,
+                in the header of the container page, and as the title
+                of the HTML Help project.
             @end
         @end
 
-        @row
-            @col
-                `write-advanced-web-content`
-            @end
-            @col
-                `yes` or `no`
-
-                The flag indicating whether the content tree
-                must be interactive (e.g. you can collapse nodes)
-            @end
-        @end
         @row
             @col
                 `default-transform`
@@ -88,7 +88,7 @@
                 `enable-highlighter`
             @end
             @col
-                `yes` or `no`
+                `yes` or `no`, default is `no`
 
                 The flag indicating whether a syntax highlighting
                 must be enabled for the samples.
@@ -112,10 +112,123 @@
         @end
         @row
             @col
+                `create-group-for-members-with-same-name`
+            @end
+            @col
+                `yes` or `no`, default is `no`
+
+                When the model has multiple methods with the same name, an additional
+                topic with they equal to the name of the class and name of the method group
+                is created.
+            @end
+        @end
+    @end
+
+    #### Web Container and Content Tree
+
+    @table
+        @width=100%
+        @row
+            @header=yes
+            @col
+                @width=30%
+                Parameter
+            @end
+            @col
+                Description
+            @end
+        @end
+
+        @row
+            @col
+                `write-web`
+            @end
+            @col
+                `yes` or `no`, default is `yes`
+
+                The flag indicating whether the files of the web container
+                (the frame page and the content tree page) must be created.
+
+                Set the value to `no` if the output is intended to be
+                compiled into a CHM file only. In this case only the topic
+                files and HTML Help project files are created.
+            @end
+        @end
+
+        @row
+            @col
+                `advanced-web-content`
+            @end
+            @col
+                `yes` or `no`, default is `no`
+
+                The flag indicating whether the content tree
+                must be interactive (e.g. you can collapse nodes)
+            @end
+        @end
+
+        @row
+            @col
+                `web-content-file-name`
+            @end
+            @col
+                The name of the file of the web container page,
+                without the extension. The default value is `web-content`,
+                so the container page is named `web-content.html`.
+
+                Use the parameter in the environments where the name of
+                the default file cannot be changed, e.g. in github pages
+                set the value to `index`. See
+                [link=htmlCustomContent]Adding Custom Content[/link]
+                for the details.
+
+                The parameter has no effect if `write-web` is set to `no`.
+            @end
+        @end
+
+        @row
+            @col
+                `web-content-file-name-backward-compatibility`
+            @end
+            @col
+                `yes` or `no`, default is `no`
+
+                If the value is `yes`, the container page is additionally
+                written into `web-content.html` even when
+                `web-content-file-name` re-defines its name.
+
+                Use the parameter to keep the old links working after
+                the name of the container page is changed.
+            @end
+        @end
+    @end
+
+    #### Appearance and Custom Content
+
+    All file names below are resolved first against the current folder
+    (i.e. the folder from which the compiler is started) and then against
+    the folder of the template. The content of the file is inserted into
+    the output as is, without any processing.
+
+    @table
+        @width=100%
+        @row
+            @header=yes
+            @col
+                @width=30%
+                Parameter
+            @end
+            @col
+                Description
+            @end
+        @end
+
+        @row
+            @col
                 `external-resources`
             @end
             @col
-                `yes` or `no`
+                `yes` or `no`, default is `no`
 
                 If the value is `yes` the scripts and css
                 are loaded from `res/scripts.js` and
@@ -142,6 +255,89 @@
                 The relative file name or URL for a custom stylesheet to be added
             @end
         @end
+
+        @row
+            @col
+                `add-to-prolog-head`
+            @end
+            @col
+                The name of the file with an HTML fragment to be inserted
+                into the `head` tag of every topic page (articles, groups
+                and members), right before the closing `/head` tag.
+
+                Use the parameter to add meta tags, analytics counters,
+                a favicon reference, or additional style and script links.
+            @end
+        @end
+
+        @row
+            @col
+                `add-to-prolog-body`
+            @end
+            @col
+                The name of the file with an HTML fragment to be inserted
+                into every topic page right after the opening `body` tag.
+
+                Use the parameter to add a custom header banner.
+            @end
+        @end
+
+        @row
+            @col
+                `add-to-epilog`
+            @end
+            @col
+                The name of the file with an HTML fragment to be inserted
+                into every topic page right before the closing `/body` tag.
+
+                Use the parameter to add a custom footer.
+            @end
+        @end
+
+        @row
+            @col
+                `add-to-container-prolog-head`
+            @end
+            @col
+                The name of the file with an HTML fragment to be inserted
+                into the `head` tag of the web container (frame) page.
+
+                Note that the topic pages are not affected by this
+                parameter, use `add-to-prolog-head` for them.
+            @end
+        @end
+
+        @row
+            @col
+                `replace-container-prolog-title`
+            @end
+            @col
+                The name of the file with an HTML fragment that replaces
+                the table cell (the whole `td` tag must be included into
+                the fragment) that contains the header text of the web
+                container page.
+
+                If the parameter is not set, the cell with the value of
+                `help-title` in bold is written.
+            @end
+        @end
+    @end
+
+    #### HTML Help (CHM)
+
+    @table
+        @width=100%
+        @row
+            @header=yes
+            @col
+                @width=30%
+                Parameter
+            @end
+            @col
+                Description
+            @end
+        @end
+
         @row
             @col
                 `write-hhp`
@@ -170,6 +366,20 @@
 
         @row
             @col
+                `hhp-codepage`
+            @end
+            @col
+                The encoding of the generated HTML Help project file,
+                e.g. `windows-1251`. The default value is `windows-1252`.
+
+                HTML Help Compiler does not support UTF-8 project files,
+                so use the ANSI code page that matches the language of
+                the documentation.
+            @end
+        @end
+
+        @row
+            @col
                 `chm-file`
             @end
             @col
@@ -178,18 +388,28 @@
                 The parameter is used to generate HTML Help project file
             @end
         @end
-
-        @row
-            @col
-                `create-group-for-members-with-same-name`
-            @end
-            @col
-                When the model has multiple methods with the same name, an additional
-                topic with they equal to the name of the class and name of the method group
-                is created.
-            @end
-        @end
     @end
+
+    #### Overriding the Localized Labels
+
+    The template writes the fixed labels of the topics (`Brief`, `Details`,
+    `Parameters` and so on) using the values from the dictionary
+    `%docgen%/template/html/dictionary/translation.xml`.
+
+    Any of these labels can be overridden without modifying the template
+    by defining a parameter named `_string_` followed by the identifier of
+    the string, for example:
+
+    ```xml
+    <dg:define name="_string_seealso" value="Related Topics" />
+    ```
+
+    The following identifiers are defined: `brief`, `details`, `back`,
+    `declaredin`, `declaration`, `return`, `exceptions`, `parameters`,
+    `seealso`, `parents`, `articles`, `groups`, and `index`.
+
+    A parameter defined in the project file takes precedence over the value
+    from the dictionary, no matter which `text-language` is set.
 @end
 
 @article
