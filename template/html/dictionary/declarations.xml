@@ -66,6 +66,30 @@
  <declaration language="python" type="field" file="declaration/python.xsl" />
  <declaration language="python" type="property" file="declaration/python.xsl" />
  <declaration language="python" type="method" file="declaration/python.xsl" />
+ <!-- Rust -->
+ <declaration language="rust" type="field" file="declaration/rust.xsl" />
+ <declaration language="rust" type="property" file="declaration/rust.xsl" />
+ <declaration language="rust" type="method" file="declaration/rust.xsl" />
+ <declaration language="rust" type="constructor" file="declaration/rust.xsl" />
+ <declaration language="rust" type="function" file="declaration/rust.xsl" />
+ <!-- Go -->
+ <declaration language="go" type="field" file="declaration/go.xsl" />
+ <declaration language="go" type="property" file="declaration/go.xsl" />
+ <declaration language="go" type="method" file="declaration/go.xsl" />
+ <declaration language="go" type="constructor" file="declaration/go.xsl" />
+ <declaration language="go" type="function" file="declaration/go.xsl" />
+ <!-- TypeScript -->
+ <declaration language="typescript" type="field" file="declaration/typescript.xsl" />
+ <declaration language="typescript" type="property" file="declaration/typescript.xsl" />
+ <declaration language="typescript" type="method" file="declaration/typescript.xsl" />
+ <declaration language="typescript" type="constructor" file="declaration/typescript.xsl" />
+ <declaration language="typescript" type="function" file="declaration/typescript.xsl" />
+ <!-- TypeScript, short language name -->
+ <declaration language="ts" type="field" file="declaration/typescript.xsl" />
+ <declaration language="ts" type="property" file="declaration/typescript.xsl" />
+ <declaration language="ts" type="method" file="declaration/typescript.xsl" />
+ <declaration language="ts" type="constructor" file="declaration/typescript.xsl" />
+ <declaration language="ts" type="function" file="declaration/typescript.xsl" />
  <!-- abstact -->
  <declaration language="bnf" type="field" file="declaration/bnf.xsl" />
  <declaration language="bnf" type="property" file="declaration/bnf.xsl" />

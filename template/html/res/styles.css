@@ -242,3 +242,102 @@ div.note-warning {
 div.note-warning code.ctag {
     color: black;
 }
+
+/* Copy-to-clipboard button that res/page-scripts.js adds to code blocks.
+   Touch screens: a row above the code, so it never covers the code.
+   Pointer devices: an overlay in the top right corner, shown on hover or focus. */
+pre[data-copyable] .copy {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .375rem;
+    margin-bottom: .25rem;
+}
+
+.copy-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 4px 6px;
+    font-size: 12pt;
+    line-height: 1;
+    color: #24292e;
+    background-color: rgba(255, 255, 255, .92);
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.copy-button:hover {
+    background-color: #f3f4f6;
+}
+
+.copy-button:focus-visible {
+    outline: 2px solid #0969da;
+    outline-offset: 2px;
+}
+
+.copy-button[data-copied] {
+    color: #1a7f37;
+    border-color: #1a7f37;
+}
+
+.copy-button[data-failed] {
+    color: #cf222e;
+    border-color: #cf222e;
+}
+
+.copy-tip {
+    order: -1;
+    padding: 2px 6px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 10pt;
+    white-space: nowrap;
+    color: #ffffff;
+    background-color: #24292e;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+}
+
+.copy-button[data-copied] + .copy-tip,
+.copy-button[data-failed] + .copy-tip {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    pre[data-copyable] {
+        position: relative;
+    }
+
+    pre[data-copyable] .copy {
+        position: absolute;
+        top: .5rem;
+        right: .5rem;
+        z-index: 1;
+        margin: 0;
+    }
+
+    pre[data-copyable] .copy-button {
+        opacity: 0;
+        transition: opacity .15s;
+    }
+
+    pre[data-copyable]:hover .copy-button,
+    pre[data-copyable]:focus-within .copy-button,
+    pre[data-copyable] .copy-button:focus-visible,
+    pre[data-copyable] .copy-button[data-copied],
+    pre[data-copyable] .copy-button[data-failed] {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .copy-tip,
+    pre[data-copyable] .copy-button {
+        transition: none;
+    }
+}

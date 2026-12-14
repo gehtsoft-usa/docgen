@@ -93,8 +93,35 @@
                 The flag indicating whether a syntax highlighting
                 must be enabled for the samples.
 
-                [url=https://highlightjs.org/]Highligh JS[/url]
-                is used for highlight the syntax.
+                [url=https://highlightjs.org/]Highlight.js[/url] 11.12
+                is used to highlight the syntax. The value of the
+                `highlight` attribute of the example is the language name.
+                The standard "common" set of Highlight.js languages is supported
+                (e.g. `cs`/`csharp`, `cpp`, `java`, `javascript`/`js`, `typescript`/`ts`,
+                `xml`/`html`, `json`, `yaml`, `sql`, `bash`, `python`, `lua`,
+                `rust`/`rs`, `go`/`golang`),
+                plus `powershell`, `dos`, `dockerfile`, `cshtml` (Razor),
+                `luax` and `ds` (the docgen source markup itself).
+                Blocks with an unknown language name are shown as plain text.
+
+                The content of the `highlighter` folder of the template must be copied
+                to the `highlighter` folder of the output.
+
+                Highlighting is not applied in CHM files.
+            @end
+        @end
+        @row
+            @col
+                `code-copy-button`
+            @end
+            @col
+                `yes` or `no`, default is `yes`
+
+                The flag indicating whether a "copy to clipboard" button
+                must be added to the code blocks of the samples. On devices
+                with a mouse the button appears when the code block is hovered
+                or focused. The button does not depend on `enable-highlighter`
+                and is not added in CHM files.
             @end
         @end
         @row
@@ -389,6 +416,36 @@
             @end
         @end
     @end
+
+    #### Declaration Languages
+
+    The template writes a [clink=modelDS.declaration]declaration[/clink] of a member
+    using a language-specific layout. The layout is chosen by the `language` attribute of
+    the declaration and by the type of the member (`field`, `property`, `method`,
+    `constructor` or `function`). The mapping is defined in
+    `%docgen%/template/html/dictionary/declarations.xml`; a declaration in a language
+    which is not in this dictionary stops the generation with an error.
+
+    The supported languages are: `cs`, `cpp`, `java`, `vb`, `javaScript`, `python`,
+    `lua`, `luax`, `idl`, `sql`, `xml`, `html`, `xpath`, `bnf`, `mq4`, `el`, `re`, `re1`, `re2`,
+    `rust`, `go`, and `typescript` (or `ts`).
+
+    The Rust, Go and TypeScript declarations are written as follows:
+
+    * Rust, methods, functions and constructors: `[prefix] fn name[name-suffix](params) -> return [suffix]`,
+      e.g. `pub async fn get<T>(&self, key: &str) -> Option<&T> where T: Clone`.
+      Fields and properties: `[prefix] name[name-suffix]: return [suffix]`, e.g. `pub const MAX: u32 = 10`.
+    * Go, methods, functions and constructors: `func [prefix] name[name-suffix](params) return [suffix]`;
+      the prefix of a method is its receiver, e.g. `func (s *Server) Serve(addr string) (int, error)`.
+      Fields and properties: `[prefix] name[name-suffix] return [suffix]`, e.g. `Name string`; a struct tag goes to the suffix.
+    * TypeScript, methods: `[prefix] name[name-suffix](params): return [suffix]`;
+      functions: `[prefix] function name[name-suffix](params): return`;
+      constructors: `[prefix] constructor(params)`;
+      fields and properties: `[prefix] name[name-suffix]: return [suffix]`, e.g. `readonly id?: number = 0`.
+
+    The parts in brackets are omitted when the attribute is empty; the `->` or `:`
+    before the return type is written only when `return` is set. Rust traits
+    and Go/TypeScript type aliases can use the class types `trait` and `type`.
 
     #### Overriding the Localized Labels
 

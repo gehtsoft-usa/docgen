@@ -461,7 +461,13 @@ Groups related class types together.
 Defines how to group class members (properties, methods, constructors, etc.).
 
 **Declarations (`dictionary/declarations.xml`):**
-Maps declaration types to language-specific templates.
+Maps declaration types to language-specific templates. Each entry is a
+`language` + member `type` (+ optional `custom`) pair pointing to a file in
+`declaration/`. A missing pair is a generation error, so a new language needs
+an entry for every member type it can be used with (`field`, `property`,
+`method`, `constructor`, `function`). `declaration/rust.xsl`, `go.xsl` and
+`typescript.xsl` (registered as `rust`, `go`, `typescript` and `ts`) are
+compact examples of a single-column layout.
 
 ---
 
@@ -571,6 +577,31 @@ Keep templates modular:
 - Shared functionality in utility templates (`write-description.xsl`, `write-bbcode.xsl`)
 - Static resources in `res/` directory
 - Configuration in `dictionary/` directory
+
+### 8. HTML Code Highlighting and Copy Button
+
+The HTML template highlights code on the client side with Highlight.js:
+
+- `highlighter/highlight.min.js` is the stock Highlight.js "common" build
+  (from `@highlightjs/cdn-assets`) with the `powershell`, `dos` and
+  `dockerfile` grammars from the same release appended to it. To upgrade,
+  rebuild the file the same way and keep the version in the docs in sync.
+- `highlighter/highlight.cshtml.js`, `highlight.luax.js` and `highlight.ds.js`
+  are custom grammars. Each defines a global `hljsDefine*` function;
+  `highlightCode()` in `res/page-scripts.js` registers them as `cshtml-razor`,
+  `luax` and `ds`.
+- `highlighter/default.css` is the GitHub light theme plus a few docgen rules
+  for the code block surface. The file name is fixed: `write-css.xsl` links it.
+- `res/page-scripts.js` loads the highlighter scripts (`loadStarted()`), then
+  highlights every `pre code` whose first class is a known language and adds
+  the copy button (`loadCompleted()`). Both are skipped in CHM (`mk:` URLs).
+  The file is inlined into every page, CHM included, so it must stay ES5
+  syntax: the CHM viewer uses the legacy IE engine.
+- `enable-highlighter` and `code-copy-button` reach the script as the
+  `highlighterEnabled` and `codeCopyEnabled` variables written by
+  `write-script-settings.xsl` (inline, or into `settings.js` when
+  `external-resources` is `yes`).
+- Styles for the copy button live in `res/styles.css`.
 
 ---
 

@@ -7,10 +7,7 @@
     <xsl:output method="html" />
     <xsl:namespace-alias stylesheet-prefix="ext" result-prefix="#default"/>
     <xsl:template match="/" >
-<xsl:if test="ext:exist('enable-highlighter') and ext:get('enable-highlighter') = 'yes'">
-    <script type="text/javascript" src="highlighter/highlight.pack.js" />
-    <script type="text/javascript" src="highlighter/highlight.cshtml.js" />
-</xsl:if>
+<!-- highlighter scripts are loaded by loadStarted() in res/page-scripts.js -->
 <xsl:if test="ext:exist('p-has-diagrams') and ext:caller('p-has-diagrams')">
     <script type="text/javascript" src="res/mermaid.min.js" />
 </xsl:if>

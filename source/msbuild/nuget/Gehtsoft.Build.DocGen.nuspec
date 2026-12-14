@@ -2,11 +2,11 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
     <metadata>
         <id>Gehtsoft.Build.DocGen</id>
-        <version>0.1.34</version>
+        <version>0.1.35</version>
         <authors>Gehtsoft</authors>
         <license type="file">license.txt</license>
         <requireLicenseAcceptance>false</requireLicenseAcceptance>
-        <releaseNotes>Add support for net9 and net10.</releaseNotes>
+        <releaseNotes>HTML template: Highlight.js 11.12 with the GitHub theme, powershell/dos/dockerfile and docgen (.ds) grammars, copy-to-clipboard button on code blocks (code-copy-button define), Rust, Go and TypeScript member declarations (rust, go, typescript/ts) and trait/type class types; fix of the missing highlight.pack.js reference.</releaseNotes>
         <description>MSBuild task to compile documentation sources</description>
     </metadata>
     <files>

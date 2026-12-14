@@ -15,6 +15,8 @@
         <type name="struct" />
         <type name="readonly struct" />
         <type name="value" />
+        <type name="trait" />
+        <type name="type" />
     </class-group>
     <class-group title="Enumerations" template="write-member-body.xsl" >
         <type name="enum" />
