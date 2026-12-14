@@ -65,4 +65,24 @@
   <language id="fr" value="" />
   <language id="ru" value="Ссылочный указатель" />
  </string>
+ <string id="search">
+  <language id="en" value="Search" />
+  <language id="fr" value="Rechercher" />
+  <language id="ru" value="Поиск" />
+ </string>
+ <string id="searchfound">
+  <language id="en" value="Found: " />
+  <language id="fr" value="Trouvés : " />
+  <language id="ru" value="Найдено: " />
+ </string>
+ <string id="searchshown">
+  <language id="en" value="shown: " />
+  <language id="fr" value="affichés : " />
+  <language id="ru" value="показано: " />
+ </string>
+ <string id="searchnone">
+  <language id="en" value="No matches" />
+  <language id="fr" value="Aucun résultat" />
+  <language id="ru" value="Ничего не найдено" />
+ </string>
 </dictionary>

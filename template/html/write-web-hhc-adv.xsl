@@ -10,12 +10,14 @@
 <html><head><title>Content</title>
 <link rel="stylesheet" href="res/dripicons.css"></link>
 <link rel="stylesheet" href="res/content.css"></link>
+<xsl:if test="ext:get('enable-search', 'yes') != 'no'"><link rel="stylesheet" href="res/search.css"></link></xsl:if>
 <script type="text/javascript" src="res/mktree.js"></script>
 <script type="text/javascript" src="settings.js"></script>
 <script type="text/javascript" src="res/content.js"></script>
 <script type="text/javascript" src="res/content1.js"></script>
 </head>
 <body>
+<xsl:if test="ext:get('enable-search', 'yes') != 'no'"><xsl:value-of select="ext:call('write-search-box.xsl', /)" disable-output-escaping="yes" /></xsl:if>
 <ul class="mktree" id="hhc_tree">
     <xsl:apply-templates select="/root/node" />
     <li><a href="web-hhk.html" target="docframe"><xsl:value-of select="ext:get('_string_index')" /></a></li>

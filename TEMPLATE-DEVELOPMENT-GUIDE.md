@@ -603,6 +603,29 @@ The HTML template highlights code on the client side with Highlight.js:
   `external-resources` is `yes`).
 - Styles for the copy button live in `res/styles.css`.
 
+### 9. HTML Name Search
+
+The web version has a local name search in the content pane (`enable-search`,
+on by default):
+
+- `write-search-index.xsl` writes `search-index.js` (`var searchIndex = [...]`;
+  a script, not JSON, because `fetch` is blocked for `file://` pages). It is
+  called from `write-web-content.xsl` with the `help-index` document as input,
+  after all pages are written. It walks the model (`group`, `article`, `class`,
+  `class/member`) and keeps an item only when its page is in `help-index`
+  (`xsl:key` on `@local`), so items without a page are never linked.
+- Each entry is `[name, kind, owner, detail, brief, file]`. Text is made plain
+  with `string(ext:parsebbcode(...))` rather than `ext:removehtml`, because the
+  latter also drops `[]` in parameter lists such as Go `[]T`. The `js-string`
+  template escapes the values for a JavaScript string literal.
+- `write-search-box.xsl` writes the box into both content panes
+  (`write-web-hhc.xsl`, `write-web-hhc-adv.xsl`); the box stays hidden until
+  `res/search.js` finds the index. While results are shown, `res/search.css`
+  hides the tree by `#hhc_tree` / `ul.hhc`: do not add classes to those lists,
+  `mktree.js` compares `className` exactly.
+- Labels come from the `search`, `searchfound`, `searchshown` and `searchnone`
+  strings of `dictionary/translation.xml`.
+
 ---
 
 ## Example Templates

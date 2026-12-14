@@ -112,6 +112,24 @@
         @end
         @row
             @col
+                `enable-search`
+            @end
+            @col
+                `yes` or `no`, default is `yes`
+
+                The flag indicating whether a name search box must be added
+                to the content pane of the web version. The search works locally
+                (also when the files are opened from the disk) and finds groups,
+                articles, classes and class members by name, by the name of the class
+                (e.g. `Store.get` or `store get`) and, with a lower rank, by the brief description.
+
+                The search data are written to `search-index.js` in the output folder;
+                the scripts and styles are `res/search.js` and `res/search.css`, so the content
+                of the `res` folder of the template must be copied to the output.
+            @end
+        @end
+        @row
+            @col
                 `code-copy-button`
             @end
             @col

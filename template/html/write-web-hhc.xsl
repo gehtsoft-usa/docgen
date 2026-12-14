@@ -9,10 +9,12 @@
 <!--Sitemap 1.0-->
 <html><head><title>Content</title>
     <xsl:value-of select="ext:call('write-css.xsl', /)" disable-output-escaping="yes" />
+<xsl:if test="ext:get('enable-search', 'yes') != 'no'"><link rel="stylesheet" href="res/search.css"></link></xsl:if>
 </head>
 <script type="text/javascript" src="res/content1.js"></script>
 <body>
 <p><b><xsl:value-of select="ext:get('help-title')" /></b></p>
+<xsl:if test="ext:get('enable-search', 'yes') != 'no'"><xsl:value-of select="ext:call('write-search-box.xsl', /)" disable-output-escaping="yes" /></xsl:if>
 <ul class="hhc">
     <xsl:apply-templates select="/root/node" />
     <li><a href="web-hhk.html" target="docframe"><xsl:value-of select="ext:get('_string_index')" /></a></li>

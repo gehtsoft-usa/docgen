@@ -26,6 +26,9 @@
 </xsl:otherwise>
 </xsl:choose>
 <xsl:value-of select="ext:call('write-web-hhk.xsl', ext:xmlgetdocument('help-index'), 'web-hhk.html', ext:get('codepage')) " />
+<xsl:if test="ext:get('enable-search', 'yes') != 'no'">
+    <xsl:value-of select="ext:call('write-search-index.xsl', ext:xmlgetdocument('help-index'), 'search-index.js', ext:get('codepage')) " />
+</xsl:if>
     </xsl:template>
 </xsl:stylesheet>
 
