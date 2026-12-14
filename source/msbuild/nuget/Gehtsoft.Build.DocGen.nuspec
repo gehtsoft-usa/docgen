@@ -6,7 +6,7 @@
         <authors>Gehtsoft</authors>
         <license type="file">license.txt</license>
         <requireLicenseAcceptance>false</requireLicenseAcceptance>
-        <releaseNotes>HTML template: Highlight.js 11.12 with the GitHub theme, powershell/dos/dockerfile and docgen (.ds) grammars, copy-to-clipboard button on code blocks (code-copy-button define), Rust, Go and TypeScript member declarations (rust, go, typescript/ts) and trait/type class types; fix of the missing highlight.pack.js reference.</releaseNotes>
+        <releaseNotes>HTML template: Highlight.js 11.12 with the GitHub theme, powershell/dos/dockerfile and docgen (.ds) grammars, copy-to-clipboard button on code blocks (code-copy-button define), local name search in the web version (enable-search define); Rust, Go and TypeScript member declarations (rust, go, typescript/ts) and trait/type class types; fix of the missing highlight.pack.js reference. Markdown template: Rust, Go and TypeScript declaration layouts; no HTML entities in code blocks; () for methods without parameters.</releaseNotes>
         <description>MSBuild task to compile documentation sources</description>
     </metadata>
     <files>

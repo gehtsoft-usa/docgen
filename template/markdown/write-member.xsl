@@ -104,41 +104,7 @@
                 <xsl:text>```</xsl:text>
                 <xsl:value-of select="./@language" />
                 <xsl:text>&#10;</xsl:text>
-                <xsl:if test="string-length(./@prefix) > 0">
-                    <xsl:value-of select="./@prefix" />
-                    <xsl:text> </xsl:text>
-                </xsl:if>
-                <xsl:if test="string-length(./@return) > 0">
-                    <xsl:choose>
-                        <xsl:when test="ext:get('transform') = 'yes' and string-length(./@return) > 0">
-                            <xsl:value-of select="ext:call('bbcode-to-plaintext.xsl', ext:parsebbcode(./@return))" />
-                        </xsl:when>
-                        <xsl:otherwise>
-                            <xsl:value-of select="./@return" />
-                        </xsl:otherwise>
-                    </xsl:choose>
-                    <xsl:text> </xsl:text>
-                </xsl:if>
-                <xsl:value-of select="./@name" />
-                <xsl:if test="string-length(./@name-suffix) > 0">
-                    <xsl:value-of select="./@name-suffix" />
-                </xsl:if>
-                <xsl:if test="string-length(./@params) > 0">
-                    <xsl:text>(</xsl:text>
-                    <xsl:choose>
-                        <xsl:when test="ext:get('transform') = 'yes' and string-length(./@params) > 0">
-                            <xsl:value-of select="ext:call('bbcode-to-plaintext.xsl', ext:parsebbcode(./@params))" />
-                        </xsl:when>
-                        <xsl:otherwise>
-                            <xsl:value-of select="./@params" />
-                        </xsl:otherwise>
-                    </xsl:choose>
-                    <xsl:text>)</xsl:text>
-                </xsl:if>
-                <xsl:if test="string-length(./@suffix) > 0">
-                    <xsl:text> </xsl:text>
-                    <xsl:value-of select="./@suffix" />
-                </xsl:if>
+                <xsl:call-template name="write-declaration" />
                 <xsl:text>&#10;```&#10;&#10;</xsl:text>
             </xsl:for-each>
 
@@ -185,5 +151,85 @@
         <xsl:text>](</xsl:text>
         <xsl:value-of select="./@class" />
         <xsl:text>.md)&#10;</xsl:text>
+    </xsl:template>
+    <!-- writes the text of a declaration (the context node) in the code block;
+         Rust, Go and TypeScript follow the layout of template/html/declaration/*.xsl,
+         other languages use the C-like layout: prefix return name(params) suffix -->
+    <xsl:template name="write-declaration">
+        <xsl:variable name="prefix"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@prefix" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="return"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@return" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="name"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@name" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="name-suffix"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@name-suffix" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="params"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@params" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="suffix"><xsl:call-template name="plain"><xsl:with-param name="s" select="./@suffix" /></xsl:call-template></xsl:variable>
+        <xsl:variable name="member-type" select="../@type" />
+        <xsl:variable name="is-method" select="$member-type='method' or $member-type='constructor' or $member-type='function'" />
+        <xsl:variable name="language" select="./@language" />
+        <xsl:if test="string-length($prefix) > 0 and not($language='go' and $is-method)">
+            <xsl:value-of select="$prefix" />
+            <xsl:text> </xsl:text>
+        </xsl:if>
+        <xsl:choose>
+            <!-- Rust: [prefix] fn name<..>(params) -> return / [prefix] name: type -->
+            <xsl:when test="$language='rust'">
+                <xsl:if test="$is-method"><xsl:text>fn </xsl:text></xsl:if>
+                <xsl:value-of select="concat($name, $name-suffix)" />
+                <xsl:choose>
+                    <xsl:when test="$is-method">
+                        <xsl:value-of select="concat('(', $params, ')')" />
+                        <xsl:if test="string-length($return) > 0"><xsl:value-of select="concat(' -&gt; ', $return)" /></xsl:if>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:if test="string-length($return) > 0"><xsl:value-of select="concat(': ', $return)" /></xsl:if>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- Go: func [receiver] name[..](params) results / [prefix] name type -->
+            <xsl:when test="$language='go'">
+                <xsl:if test="$is-method">
+                    <xsl:text>func </xsl:text>
+                    <xsl:if test="string-length($prefix) > 0"><xsl:value-of select="concat($prefix, ' ')" /></xsl:if>
+                </xsl:if>
+                <xsl:value-of select="concat($name, $name-suffix)" />
+                <xsl:if test="$is-method"><xsl:value-of select="concat('(', $params, ')')" /></xsl:if>
+                <xsl:if test="string-length($return) > 0"><xsl:value-of select="concat(' ', $return)" /></xsl:if>
+            </xsl:when>
+            <!-- TypeScript: [prefix] [function] name<..>(params): return / constructor(params) / [prefix] name?: type -->
+            <xsl:when test="$language='typescript' or $language='ts'">
+                <xsl:choose>
+                    <xsl:when test="$member-type='constructor'">
+                        <xsl:value-of select="concat('constructor(', $params, ')')" />
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:if test="$member-type='function'"><xsl:text>function </xsl:text></xsl:if>
+                        <xsl:value-of select="concat($name, $name-suffix)" />
+                        <xsl:if test="$is-method"><xsl:value-of select="concat('(', $params, ')')" /></xsl:if>
+                        <xsl:if test="string-length($return) > 0"><xsl:value-of select="concat(': ', $return)" /></xsl:if>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:when>
+            <!-- other languages: [prefix] [return] name<..>(params) -->
+            <xsl:otherwise>
+                <xsl:if test="string-length($return) > 0"><xsl:value-of select="concat($return, ' ')" /></xsl:if>
+                <xsl:value-of select="concat($name, $name-suffix)" />
+                <xsl:if test="$is-method or string-length($params) > 0"><xsl:value-of select="concat('(', $params, ')')" /></xsl:if>
+            </xsl:otherwise>
+        </xsl:choose>
+        <xsl:if test="string-length($suffix) > 0">
+            <xsl:value-of select="concat(' ', $suffix)" />
+        </xsl:if>
+    </xsl:template>
+
+    <!-- a declaration attribute as plain text: BBCode is removed when the transform is on -->
+    <xsl:template name="plain">
+        <xsl:param name="s" />
+        <xsl:choose>
+            <xsl:when test="ext:get('transform') = 'yes' and string-length($s) > 0">
+                <xsl:value-of select="ext:call('bbcode-to-plaintext.xsl', ext:parsebbcode(string($s)))" />
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="$s" />
+            </xsl:otherwise>
+        </xsl:choose>
     </xsl:template>
 </xsl:stylesheet>

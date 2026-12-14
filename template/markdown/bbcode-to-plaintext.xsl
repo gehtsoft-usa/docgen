@@ -13,8 +13,8 @@
         <xsl:apply-templates select="/r/*" />
     </xsl:template>
 
-    <!-- Plain text with entity replacement -->
-    <xsl:template match="t"><xsl:value-of select="ext:replaceentity(./text())" disable-output-escaping="yes" /></xsl:template>
+    <!-- Plain text as is: the result goes into a code block, where entities are not decoded -->
+    <xsl:template match="t"><xsl:value-of select="./text()" /></xsl:template>
 
     <!-- Image: just output nothing or alt text -->
     <xsl:template match="img"></xsl:template>
