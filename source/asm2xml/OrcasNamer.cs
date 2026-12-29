@@ -145,7 +145,9 @@ namespace AssemblyToXml
             {
                 var array = type as ArrayType;
 
-                WriteType(type.GetElementType(), writer);
+                // GetElementType strips generic arguments too. Preserve the layers around
+                // nested types without changing existing member keys for unrelated arrays.
+                WriteType(ContainsNestedType(array.ElementType) ? array.ElementType : type.GetElementType(), writer);
                 writer.Write("[");
                 if (array.Rank > 1)
                 {
@@ -168,44 +170,65 @@ namespace AssemblyToXml
             }
             else
             {
-                if (type.DeclaringType != null)
-                {
-                    WriteType(type.DeclaringType, writer);
-                    writer.Write(".");
-                }
-                else if (!string.IsNullOrEmpty(type.Namespace))
-                {
-                    writer.Write(type.Namespace);
-                    writer.Write(".");
-                }
-
-                writer.Write(type.Name.TrimTemplate());
-
-                if (type.HasGenericParameters)
-                {
-                    writer.Write("`");
-                    writer.Write(type.GenericParameters.Count);
-                }
-
-                if (type is GenericInstanceType genericInstance)
-                {
-                    if (genericInstance.HasGenericArguments)
-                    {
-                        writer.Write("{");
-                        for (int i = 0; i < genericInstance.GenericArguments.Count; i++)
-                        {
-                            if (i > 0)
-                                writer.Write(",");
-                            WriteType(genericInstance.GenericArguments[i], writer);
-                        }
-                        writer.Write("}");
-                    }
-                }
-                else if (type.ContainsGenericParameter && type.GenericParameters?.Count < 1)
-                {
-                    writer.Write("{`0}");
-                }
+                WriteNamedType(type, writer, (type as GenericInstanceType)?.GenericArguments);
             }
+        }
+
+        private static bool ContainsNestedType(TypeReference type)
+        {
+            if (type.IsGenericParameter)
+                return false;
+            if (type is ArrayType array)
+                return ContainsNestedType(array.ElementType);
+
+            return type.IsNested ||
+                (type is GenericInstanceType instance && instance.GenericArguments.Any(ContainsNestedType));
+        }
+
+        private static int WriteNamedType(TypeReference type, TextWriter writer, Collection<TypeReference> arguments)
+        {
+            int start = 0;
+            if (type.DeclaringType != null)
+            {
+                start = WriteNamedType(type.DeclaringType, writer, arguments);
+                writer.Write(".");
+            }
+            else if (!string.IsNullOrEmpty(type.Namespace))
+            {
+                writer.Write(type.Namespace);
+                writer.Write(".");
+            }
+
+            // A nested definition's metadata name already encodes just the parameters
+            // it declares. GenericParameters also counts those of the enclosing type.
+            if (arguments == null)
+            {
+                writer.Write(type is TypeSpecification ? type.Name.TrimTemplate() : type.Name);
+                if (type.ContainsGenericParameter && !type.HasGenericParameters)
+                    writer.Write("{`0}");
+                return start;
+            }
+
+            // Cecil flattens constructed arguments. Consume each level's own share.
+            string name = type.Name;
+            int tick = name.LastIndexOf('`');
+            if (tick < 0 || !int.TryParse(name.Substring(tick + 1), out int arity)
+                || arity <= 0 || arity > arguments.Count - start)
+            {
+                writer.Write(name);
+                return start;
+            }
+
+            writer.Write(name.Substring(0, tick));
+            writer.Write("{");
+            for (int i = 0; i < arity; i++)
+            {
+                if (i > 0)
+                    writer.Write(",");
+                WriteType(arguments[start + i], writer);
+            }
+            writer.Write("}");
+            return start + arity;
         }
     }
 }
